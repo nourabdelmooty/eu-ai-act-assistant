@@ -25,7 +25,10 @@ def load_text(path: Path) -> str:
     soup = BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
     text = soup.get_text("\n").replace("\xa0", " ")   # EUR-Lex uses non-breaking spaces
     lines = [" ".join(line.split()) for line in text.splitlines()]
-    return "\n".join(line for line in lines if line)
+    # Drop chapter/section headings so they don't stick to the end of the previous article
+    # (headings are written in capitals, e.g. "CHAPTER IV" + "TRANSPARENCY OBLIGATIONS ...")
+    lines = [l for l in lines if l and not (l.isupper() and not l.startswith("ANNEX"))]
+    return "\n".join(lines)
 
 
 def split_into_articles(text: str) -> list[dict]:

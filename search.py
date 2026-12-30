@@ -13,6 +13,14 @@ DB_DIR = "chroma_db"
 MODEL_NAME = "all-MiniLM-L6-v2"
 
 
+def search_chunks(question: str, mode: str = "paragraph", n: int = 8):
+    """Return the n best chunks (several may come from the same article)."""
+    model = SentenceTransformer(MODEL_NAME)
+    collection = chromadb.PersistentClient(path=DB_DIR).get_collection(f"ai_act_{mode}")
+    result = collection.query(query_embeddings=model.encode([question]).tolist(), n_results=n)
+    return list(zip(result["metadatas"][0], result["distances"][0], result["documents"][0]))
+
+
 def search(question: str, mode: str = "paragraph", k: int = 5):
     model = SentenceTransformer(MODEL_NAME)
     collection = chromadb.PersistentClient(path=DB_DIR).get_collection(f"ai_act_{mode}")
