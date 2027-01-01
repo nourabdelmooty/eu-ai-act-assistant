@@ -1,0 +1,22 @@
+[
+  {"question": "Is facial recognition in public spaces allowed?", "expected": ["Art. 5"]},
+  {"question": "Is social scoring of citizens allowed?", "expected": ["Art. 5"]},
+  {"question": "Can employers use emotion recognition on their employees?", "expected": ["Art. 5"]},
+  {"question": "Do chatbots have to tell users they are AI?", "expected": ["Art. 50"]},
+  {"question": "Do deepfakes have to be labelled?", "expected": ["Art. 50"]},
+  {"question": "What fines apply for violations of the AI Act?", "expected": ["Art. 99"]},
+  {"question": "What is the maximum fine for using a prohibited AI practice?", "expected": ["Art. 99"]},
+  {"question": "What obligations do providers of high-risk AI systems have?", "expected": ["Art. 16"]},
+  {"question": "What do companies that use a high-risk AI system have to do?", "expected": ["Art. 26"]},
+  {"question": "Which areas count as high-risk AI?", "expected": ["Annex III", "Art. 6"]},
+  {"question": "Is AI used to screen job applications high-risk?", "expected": ["Annex III", "Art. 6"]},
+  {"question": "Is AI used for credit scoring high-risk?", "expected": ["Annex III", "Art. 6"]},
+  {"question": "What is the definition of a general-purpose AI model?", "expected": ["Art. 3"]},
+  {"question": "What do providers of general-purpose AI models have to do?", "expected": ["Art. 53"]},
+  {"question": "When does a general-purpose AI model have systemic risk?", "expected": ["Art. 51"]},
+  {"question": "Must high-risk AI systems be overseen by humans?", "expected": ["Art. 14"]},
+  {"question": "What requirements apply to the training data of high-risk AI systems?", "expected": ["Art. 10"]},
+  {"question": "Do companies have to train their staff in AI literacy?", "expected": ["Art. 4"]},
+  {"question": "Who has to carry out a fundamental rights impact assessment?", "expected": ["Art. 27"]},
+  {"question": "When does the AI Act enter into force and apply?", "expected": ["Art. 113"]}
+]

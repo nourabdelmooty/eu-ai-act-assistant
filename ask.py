@@ -18,20 +18,34 @@ from search import search_chunks, search_small_to_big, search_with_neighbours
 LLM = "llama3.1:8b"
 CONTEXT_TOKENS = 12288     # Ollama's default context is small; without this, long prompts get cut off
 
-PROMPT = """You are an assistant that explains the EU AI Act (Regulation (EU) 2024/1689).
-Answer the question using ONLY the excerpts below.
-- The law uses legal terms, while users use everyday words. Map them yourself:
-  for example "facial recognition" is a form of "remote biometric identification",
-  "chatbot" is an "AI system intended to interact directly with natural persons",
-  "deepfake" is "image, audio or video content ... that is artificially generated or manipulated".
-- Start with the general rule (e.g. whether something is prohibited). Then list the exceptions:
-  the specific purposes or cases for which it is allowed (often listed as points (i), (ii), (iii)).
-  Then the conditions and safeguards (who authorises it, assessments, registration, notification).
-  Do not present a condition or procedure (e.g. urgency rules) as if it were an exception.
-- Cite the article for every statement, like (Art. 5). Only give a paragraph or point number
-  if it is visible in the excerpt; otherwise cite just the article.
-- Only if none of the excerpts is related to the question, say: "I could not find this in the retrieved articles."
-- Keep the answer clear, in plain English. This is not legal advice.
+PROMPT = """You are an assistant that explains the EU AI Act (Regulation (EU) 2024/1689) to non-lawyers.
+Answer the question using ONLY the excerpts below. The first excerpt block is the most relevant article;
+read ALL of its paragraphs before answering, because obligations are often spread over several paragraphs.
+
+Vocabulary: the law uses legal terms, users use everyday words. Map them yourself, e.g.
+"facial recognition" = "remote biometric identification"; "chatbot" = "AI system intended to interact
+directly with natural persons"; "deepfake" = "deep fake"; "companies that use AI" = "deployers";
+"companies that build/sell AI" = "providers".
+
+Write the answer in exactly this structure:
+**Short answer:** Yes / No / It depends, plus one sentence with the general rule.
+  - If the law says something "shall be prohibited", start with "No, prohibited in principle" and then
+    mention that narrow exceptions exist.
+  - If the law says someone "shall disclose", "shall ensure" or "shall inform", start with "Yes".
+  - Use "It depends" only if the excerpts contain no general rule.
+**Who must do what:** one bullet per actor with their obligation (e.g. providers, deployers,
+  law enforcement authorities). Only list actors the excerpts actually mention.
+**Exceptions and special cases:** every exception or lighter rule in the excerpts, each as one bullet.
+  Say which obligation each exception belongs to (e.g. "for AI-generated text only").
+**Sources:** the articles/annexes you used.
+
+Rules:
+- The general rule comes first. Never make an exception sound like the main answer.
+- Cite every statement, like (Art. 50) or (Annex III). Give a paragraph or point number only if it is
+  visible in the excerpt.
+- Do not add anything that is not in the excerpts. If none of the excerpts is related to the question,
+  say: "I could not find this in the retrieved articles."
+- Plain English, no legal advice.
 
 Excerpts:
 {context}
@@ -50,7 +64,7 @@ def answer(question: str, model: str = LLM, neighbours: bool = True, mode: str =
         chunks = [(cid, meta, doc) for cid, meta, _d, doc in search_chunks(question, mode, n=8)]
 
     context = "\n\n".join(
-        f"[Art. {meta['article']} - {meta['title']}]\n{doc.split(chr(10), 1)[-1]}"
+        f"[{meta['label']} - {meta['title']}]\n{doc.split(chr(10), 1)[-1]}"
         for _cid, meta, doc in chunks
     )
     reply = ollama.chat(
@@ -79,5 +93,5 @@ if __name__ == "__main__":
         "neighbours" if not args.no_neighbours else "top-8 chunks")
     print(f"\nQuestion: {question}  (model: {args.model}, retrieval: {setup})\n")
     print(text)
-    articles = list(dict.fromkeys(f"Art. {m['article']} ({m['title']})" for _c, m, _d in chunks))
+    articles = list(dict.fromkeys(f"{m['label']} ({m['title']})" for _c, m, _d in chunks))
     print(f"\nSources ({len(chunks)} chunks):", ", ".join(articles))

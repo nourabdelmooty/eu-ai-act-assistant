@@ -3,3 +3,4 @@ chromadb
 beautifulsoup4
 ollama
 streamlit
+rank_bm25
